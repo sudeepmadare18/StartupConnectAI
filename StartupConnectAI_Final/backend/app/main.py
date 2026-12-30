@@ -1,11 +1,10 @@
 
-from fastapi import FastAPI, HTTPException, status
+from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
 
 from app.core.config import get_settings
 from app.core.database import engine
-
 from app.api.v1.endpoints.auth import router as auth_router
 from app.api.v1.endpoints.business_profile import (
     router as business_profile_router,
@@ -46,13 +45,13 @@ app.add_middleware(
     allow_origins=[
         "http://localhost:5173",
         "http://127.0.0.1:5173",
+        "https://startupconnectai-iota.vercel.app",
     ],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
-# API routers
 app.include_router(auth_router, prefix="/api/v1")
 app.include_router(business_profile_router, prefix="/api/v1")
 app.include_router(marketplace_router, prefix="/api/v1")
@@ -62,6 +61,7 @@ app.include_router(member_company_router, prefix="/api/v1")
 app.include_router(industrial_challenge_router, prefix="/api/v1")
 app.include_router(challenge_submission_router, prefix="/api/v1")
 
+
 @app.get("/", tags=["General"])
 def root():
     return {
@@ -69,6 +69,7 @@ def root():
         "version": settings.APP_VERSION,
         "status": "running",
     }
+
 
 @app.get("/health", tags=["Health"])
 def health_check():
@@ -81,7 +82,6 @@ def health_check():
             "application": settings.APP_NAME,
             "database": "connected",
         }
-
     except Exception:
         return {
             "status": "unhealthy",
